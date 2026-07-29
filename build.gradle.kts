@@ -26,7 +26,7 @@ dependencies {
     // on the reviewed baseline instead of allowing an older transitive constraint.
     implementation("tools.jackson.core:jackson-databind")
     implementation("io.modelcontextprotocol.sdk:mcp:2.0.0")
-    runtimeOnly("org.slf4j:slf4j-simple:2.0.17")
+    runtimeOnly("org.slf4j:slf4j-simple:2.0.18")
 
     testImplementation(platform("org.junit:junit-bom:5.10.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
