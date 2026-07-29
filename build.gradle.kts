@@ -20,7 +20,7 @@ dependencies {
     implementation(platform("com.fasterxml.jackson:jackson-bom:2.22.0"))
     implementation(platform("tools.jackson:jackson-bom:3.2.0"))
     implementation("org.jline:jline:3.26.3")
-    implementation("org.yaml:snakeyaml:2.2")
+    implementation("org.yaml:snakeyaml:2.6")
     implementation("com.fasterxml.jackson.core:jackson-databind")
     // MCP 2.0.0 currently requests Jackson 3.0.x. Keep its entire Jackson 3 graph
     // on the reviewed baseline instead of allowing an older transitive constraint.
