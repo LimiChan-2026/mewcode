@@ -18,7 +18,7 @@ repositories {
 
 dependencies {
     implementation(platform("com.fasterxml.jackson:jackson-bom:2.22.0"))
-    implementation(platform("tools.jackson:jackson-bom:3.2.0"))
+    implementation(platform("tools.jackson:jackson-bom:3.2.1"))
     implementation("org.jline:jline:3.26.3")
     implementation("org.yaml:snakeyaml:2.2")
     implementation("com.fasterxml.jackson.core:jackson-databind")
