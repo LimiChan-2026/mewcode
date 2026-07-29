@@ -28,7 +28,7 @@ dependencies {
     implementation("io.modelcontextprotocol.sdk:mcp:2.0.0")
     runtimeOnly("org.slf4j:slf4j-simple:2.0.17")
 
-    testImplementation(platform("org.junit:junit-bom:5.10.3"))
+    testImplementation(platform("org.junit:junit-bom:6.1.2"))
     testImplementation("org.junit.jupiter:junit-jupiter")
 }
 
