@@ -1,0 +1,11 @@
+# 规则优先级：本地 settings.local.yaml > 项目 settings.yaml > 用户 ~/.mewcode/settings.yaml。
+# 只读工具默认允许；allow 可提前放行写入或命令，deny 可额外收紧只读范围。
+defaultMode: default
+permissions:
+  allow:
+    - "Bash(git *)"
+    - "Bash(./gradlew test)"
+  deny:
+    - "Bash(rm *)"
+    - "Read(.env)"
+    - "Write(.env)"

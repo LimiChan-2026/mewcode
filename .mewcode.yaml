@@ -1,0 +1,6 @@
+# Context7 MCP server
+mcp_servers:
+  context7:
+    type: stdio
+    command: cmd
+    args: ["/c", "npx", "-y", "@upstash/context7-mcp@3.2.5"]

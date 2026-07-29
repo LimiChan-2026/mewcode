@@ -1,0 +1,22 @@
+# Duplicate this file as .mewcode/config.yaml and set the referenced API-key environment variable.
+# Optional instruction files are loaded once at startup in this precedence order:
+# ./MEWCODE.md, ./.mewcode/MEWCODE.md, ~/.mewcode/MEWCODE.md.
+# Session archives live in .mewcode/sessions; project memory in .mewcode/memory
+# and user-wide preferences in ~/.mewcode/memory.
+providers:
+  - name: OpenAI
+    protocol: openai
+    # base_url is optional.  It is useful for OpenAI-compatible services.
+    # base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    model: gpt-4.1-mini
+    thinking: false
+    # context_window 单位 token，可选；未配置时按 protocol 默认（anthropic 200000、openai 128000）。
+    context_window: 128000
+
+  # - name: Anthropic
+  #   protocol: anthropic
+  #   api_key_env: ANTHROPIC_API_KEY
+  #   model: claude-sonnet-4-20250514
+  #   thinking: true
+  #   context_window: 200000

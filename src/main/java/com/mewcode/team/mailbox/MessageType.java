@@ -1,0 +1,3 @@
+package com.mewcode.team.mailbox;
+import com.fasterxml.jackson.annotation.JsonCreator; import com.fasterxml.jackson.annotation.JsonValue;
+public enum MessageType { TEXT("text"), SHUTDOWN_REQUEST("shutdown_request"), SHUTDOWN_RESPONSE("shutdown_response"), PLAN_APPROVAL_RESPONSE("plan_approval_response"); private final String wire; MessageType(String wire){this.wire=wire;} @JsonValue public String wireValue(){return wire;} @JsonCreator public static MessageType fromWire(String v){for(MessageType t:values())if(t.wire.equalsIgnoreCase(v))return t;throw new IllegalArgumentException("未知消息类型: "+v);} }

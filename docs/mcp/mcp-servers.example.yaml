@@ -1,0 +1,24 @@
+# MCP server 配置示例。
+# 项目级放 <root>/.mewcode.yaml；用户级放 ~/.mewcode/config.yaml（与 providers 配置同文件，互不干扰）。
+# 同名 server 项目级完整覆盖用户级（不做字段级合并）。
+# env / headers 的值支持 ${VAR} 从宿主环境变量展开；command / args / server 名 / 工具名不展开。
+# 密钥请始终用 ${VAR} 引用宿主环境变量，不要把明文 token 写进配置文件。
+# Windows 提示：npx / npm 等 .cmd 脚本需要通过 cmd 拉起，例如
+#   command: cmd
+#   args: ["/c", "npx", "-y", "@modelcontextprotocol/server-github"]
+mcp_servers:
+  github:
+    type: stdio
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-github"]
+    env:
+      GITHUB_TOKEN: "${GITHUB_TOKEN}"
+  local-sqlite:
+    type: stdio
+    command: python
+    args: ["-m", "mcp_server_sqlite", "--db", "./data.db"]
+  example-http:
+    type: http
+    url: "https://mcp.example.com/mcp"
+    headers:
+      Authorization: "Bearer ${EXAMPLE_TOKEN}"

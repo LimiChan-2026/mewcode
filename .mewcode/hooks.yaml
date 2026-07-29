@@ -1,0 +1,91 @@
+hooks:
+  # 每次启动、清空或新建会话时，明确 Agent 的核心职责。
+  - name: 编码助手职责
+    event: SessionStart
+    action:
+      type: prompt
+      text: >-
+        你是一个 Coding Agent，主要负责阅读代码、编写代码、修改代码和审查代码。
+        修改前先理解现有实现和项目约定，保留用户已有的无关改动，将修改控制在任务范围内。
+        完成后运行最相关的测试或检查。进行代码审查时，先按严重程度列出具体问题，
+        并提供文件和行号，再给出简短总结。对于不涉及代码或文件修改的一般问答，
+        直接根据问题正常回答，不要虚构工程步骤、代码修改或测试结果。
+
+  # 用户每次提交非斜杠命令时，区分工程任务与一般问答。
+  - name: 编码任务工作流
+    event: UserPromptSubmit
+    action:
+      type: prompt
+      text: >-
+        先判断本次请求是否涉及代码、配置或文件修改。若属于工程任务，先阅读相关代码和
+        配置，再实施所需修改；不进行无关重构，不覆盖用户已有改动；完成后运行范围合适的
+        编译、测试或代码检查，并报告验证结果。若只是一般问答或闲聊，直接正常回答，
+        不要强行套用工程流程，也不要返回空内容。
+
+  # 首次成功修改源码后，提醒 Agent 在结束任务前进行验证。
+  - name: 源码修改后验证
+    event: PostToolUse
+    if:
+      all_of:
+        # 仅匹配写文件和编辑文件工具。
+        - field: tool_name
+          match: { type: regex, value: "^(WriteFile|EditFile)$" }
+        # 只处理成功完成的工具调用。
+        - field: is_error
+          match: { type: exact, value: "false" }
+        # 只匹配常见源代码文件，不匹配文档和普通配置文件。
+        - field: tool_input.path
+          match: { type: regex, value: "(?i)\\.(java|kt|kts|js|jsx|ts|tsx|py|go|rs|cs|cpp|c|h|hpp|rb|php|swift|scala|sh|ps1)$" }
+    action:
+      type: prompt
+      text: >-
+        已修改源代码。结束任务前，请结合上下文检查最终改动，并运行范围最小且最相关的
+        编译、单元测试、代码格式检查或类型检查。
+    # 同一个会话中只提醒一次，避免每次编辑都重复提示。
+    only_once: true
+
+  # 拦截可能清空工作区或丢弃用户改动的高风险命令。
+  - name: 拦截破坏性命令
+    event: PreToolUse
+    if:
+      all_of:
+        - field: tool_name
+          match: { type: exact, value: Bash }
+        - field: tool_input.command
+          match:
+            type: regex
+            # 包括强制重置、强制清理、还原文件、删除根目录或主目录等危险操作。
+            value: '(?i)(git\s+reset\s+--hard|git\s+clean\s+-[a-z]*f|git\s+checkout\s+--|rm\s+-rf\s+(/|~|\$HOME)(\s|$)|remove-item\b[^\r\n]*-recurse|del\s+/[sq]|format\s+[a-z]:)'
+    action:
+      type: shell
+      # exit 2 是 Hook 系统约定的“拦截本次操作”退出码。
+      command: "echo Destructive command blocked by coding-agent policy 1>&2 & exit 2"
+
+  # 允许正常修改源码，但禁止绕过 Git 命令直接改写 .git 内部数据。
+  - name: 保护Git内部数据
+    event: PreToolUse
+    if:
+      all_of:
+        - field: tool_name
+          match: { type: regex, value: "^(WriteFile|EditFile)$" }
+        - field: tool_input.path
+          match: { type: glob, value: "**/.git/**" }
+    action:
+      type: shell
+      command: "echo Direct writes to .git metadata are blocked 1>&2 & exit 2"
+
+  # 防止 Agent 意外覆盖通常包含真实密钥或令牌的文件。
+  - name: 保护敏感凭据文件
+    event: PreToolUse
+    if:
+      all_of:
+        - field: tool_name
+          match: { type: regex, value: "^(WriteFile|EditFile)$" }
+        - field: tool_input.path
+          match:
+            type: regex
+            # 匹配 .env、SSH 私钥、证书私钥和 MewCode 主配置文件。
+            value: '(?i)(^|[\\/])(\.env($|\.)|id_(rsa|ed25519)$|[^\\/]+\.(pem|key|p12|pfx)$|\.mewcode[\\/]config\.yaml$)'
+    action:
+      type: shell
+      command: "echo Sensitive credential file write blocked by coding-agent policy 1>&2 & exit 2"

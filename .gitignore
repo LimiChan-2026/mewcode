@@ -1,0 +1,27 @@
+.mewcode/config.yaml
+.mewcode/settings.local.yaml
+.mewcode/sessions/
+.mewcode/worktrees/
+.mewcode/worktree_session.json
+build/
+.gradle/
+.idea/
+*.iml
+.env
+.env.*
+!.env.example
+*.log
+hs_err_pid*
+
+# Generated or extracted Java artifacts; source files are under src/.
+/bin/
+/io/
+/META-INF/
+/OSGI-INF/
+
+# Local modernization assistant files, not part of the published project.
+/.github/modernize/java-upgrade/
+
+# Local scratch files, not part of the published project.
+/MEWCODE.md
+/hook-test.txt
